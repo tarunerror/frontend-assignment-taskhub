@@ -15,7 +15,9 @@ const Navbar = () => {
             </Link>
           </div>
           <div className="flex items-center">
-            <span className="text-gray-700 mr-4">Hello, {user?.name}</span>
+            <Link to="/profile" className="text-gray-700 mr-4 hover:text-indigo-600">
+              Hello, {user?.name}
+            </Link>
             <button
               onClick={logout}
               className="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none"
