@@ -1,68 +1,50 @@
-import { Trash2, Edit } from 'lucide-react';
-import clsx from 'clsx';
+function statusBadge(status) {
+  if (status === "done") return "text-bg-success";
+  if (status === "in_progress") return "text-bg-warning";
+  return "text-bg-secondary";
+}
 
-const TaskCard = ({ task, onEdit, onDelete }) => {
-  const priorityColors = {
-    low: 'bg-green-100 text-green-800',
-    medium: 'bg-yellow-100 text-yellow-800',
-    high: 'bg-red-100 text-red-800'
-  };
+function priorityBadge(priority) {
+  if (priority === "high") return "text-bg-danger";
+  if (priority === "medium") return "text-bg-info";
+  return "text-bg-light";
+}
 
-  const statusColors = {
-    todo: 'bg-gray-100 text-gray-800',
-    'in-progress': 'bg-blue-100 text-blue-800',
-    done: 'bg-purple-100 text-purple-800'
-  };
+function formatStatusLabel(status) {
+  return status.replaceAll("_", " ");
+}
 
+export default function TaskCard({ busy, onDelete, onEdit, task }) {
   return (
-    <div className="bg-white overflow-hidden shadow rounded-lg mb-4">
-      <div className="px-4 py-5 sm:p-6">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg leading-6 font-medium text-gray-900 truncate w-3/4">
-            {task.title}
-          </h3>
-          <div className="flex space-x-2">
-            <button
-              onClick={() => onEdit(task)}
-              className="text-indigo-600 hover:text-indigo-900"
-            >
-              <Edit className="h-5 w-5" />
+    <article className="card border-0 shadow-sm rounded-4">
+      <div className="card-body p-4">
+        <div className="d-flex justify-content-between align-items-start gap-3">
+          <div>
+            <h3 className="h6 fw-bold mb-1">{task.title}</h3>
+            <p className="text-muted mb-0">{task.description || "No description"}</p>
+          </div>
+
+          <div className="d-flex gap-2">
+            <span className={`badge ${statusBadge(task.status)}`}>{formatStatusLabel(task.status)}</span>
+            <span className={`badge ${priorityBadge(task.priority)}`}>{task.priority}</span>
+          </div>
+        </div>
+
+        <div className="d-flex justify-content-between align-items-center mt-3">
+          <small className="text-muted">
+            {task.dueDate ? `Due: ${new Date(task.dueDate).toLocaleDateString()}` : "No due date"}
+          </small>
+
+          <div className="d-flex gap-2">
+            <button className="btn btn-sm btn-outline-primary" onClick={() => onEdit(task)} type="button">
+              Edit
             </button>
-            <button
-              onClick={() => onDelete(task._id)}
-              className="text-red-600 hover:text-red-900"
-            >
-              <Trash2 className="h-5 w-5" />
+            <button className="btn btn-sm btn-outline-danger" disabled={busy} onClick={() => onDelete(task)} type="button">
+              Delete
             </button>
           </div>
         </div>
-        <p className="mt-1 max-w-2xl text-sm text-gray-500 mb-4 whitespace-pre-wrap">
-          {task.description}
-        </p>
-        <div className="flex space-x-2">
-          <span
-            className={clsx(
-              'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium',
-              statusColors[task.status]
-            )}
-          >
-            {task.status.replace('-', ' ')}
-          </span>
-          <span
-            className={clsx(
-              'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium',
-              priorityColors[task.priority]
-            )}
-          >
-            {task.priority}
-          </span>
-        </div>
-        <div className="mt-4 text-xs text-gray-400">
-          Created: {new Date(task.createdAt).toLocaleDateString()}
-        </div>
       </div>
-    </div>
+    </article>
   );
-};
-
-export default TaskCard;
+}

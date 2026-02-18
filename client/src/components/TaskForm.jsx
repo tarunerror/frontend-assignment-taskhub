@@ -1,131 +1,115 @@
-import { useState, useEffect } from 'react';
-import api from '../utils/api';
-import { toast } from 'react-hot-toast';
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 
-const TaskForm = ({ onTaskSaved, onClose, initialData = null }) => {
-  const [formData, setFormData] = useState({
-    title: '',
-    description: '',
-    status: 'todo',
-    priority: 'medium'
+const taskSchema = z.object({
+  title: z.string().trim().min(1, "Title is required"),
+  description: z.string().trim().optional(),
+  dueDate: z.string().optional(),
+  priority: z.enum(["low", "medium", "high"]),
+  status: z.enum(["todo", "in_progress", "done"]),
+});
+
+function mapTaskToFormValues(task) {
+  if (!task) {
+    return {
+      description: "",
+      dueDate: "",
+      priority: "medium",
+      status: "todo",
+      title: "",
+    };
+  }
+
+  const dueDate = task.dueDate ? new Date(task.dueDate).toISOString().slice(0, 10) : "";
+  return {
+    description: task.description || "",
+    dueDate,
+    priority: task.priority || "medium",
+    status: task.status || "todo",
+    title: task.title || "",
+  };
+}
+
+export default function TaskForm({ initialTask, isSaving, onCancel, onSubmit, title }) {
+  const {
+    formState: { errors },
+    handleSubmit,
+    register,
+    reset,
+  } = useForm({
+    resolver: zodResolver(taskSchema),
+    defaultValues: mapTaskToFormValues(initialTask),
   });
 
   useEffect(() => {
-    if (initialData) {
-      setFormData({
-        title: initialData.title,
-        description: initialData.description || '',
-        status: initialData.status,
-        priority: initialData.priority
-      });
-    }
-  }, [initialData]);
+    reset(mapTaskToFormValues(initialTask));
+  }, [initialTask, reset]);
 
-  const { title, description, status, priority } = formData;
-
-  const onChange = (e) =>
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-
-  const onSubmit = async (e) => {
-    e.preventDefault();
-    try {
-      if (initialData) {
-        await api.put(`/tasks/${initialData._id}`, formData);
-        toast.success('Task updated');
-      } else {
-        await api.post('/tasks', formData);
-        toast.success('Task created');
-      }
-      onTaskSaved();
-      onClose();
-    } catch (err) {
-      toast.error('Error saving task');
-      console.error(err);
+  const submitHandler = async (values) => {
+    const payload = {
+      ...values,
+      dueDate: values.dueDate || undefined,
+    };
+    await onSubmit(payload);
+    if (!initialTask) {
+      reset(mapTaskToFormValues(null));
     }
   };
 
   return (
-    <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full flex items-center justify-center">
-      <div className="relative p-5 border w-96 shadow-lg rounded-md bg-white">
-        <div className="mt-3 text-center">
-          <h3 className="text-lg leading-6 font-medium text-gray-900">
-            {initialData ? 'Edit Task' : 'Create New Task'}
-          </h3>
-          <form className="mt-2 text-left" onSubmit={onSubmit}>
-            <div className="mb-4">
-              <label className="block text-gray-700 text-sm font-bold mb-2">
-                Title
-              </label>
-              <input
-                type="text"
-                name="title"
-                value={title}
-                onChange={onChange}
-                required
-                className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-              />
-            </div>
-            <div className="mb-4">
-              <label className="block text-gray-700 text-sm font-bold mb-2">
-                Description
-              </label>
-              <textarea
-                name="description"
-                value={description}
-                onChange={onChange}
-                className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-              />
-            </div>
-            <div className="mb-4">
-              <label className="block text-gray-700 text-sm font-bold mb-2">
-                Status
-              </label>
-              <select
-                name="status"
-                value={status}
-                onChange={onChange}
-                className="shadow border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-              >
-                <option value="todo">To Do</option>
-                <option value="in-progress">In Progress</option>
+    <section className="card border-0 shadow-sm rounded-4">
+      <div className="card-body p-4">
+        <h2 className="h5 fw-bold mb-3">{title}</h2>
+
+        <form className="d-grid gap-3" onSubmit={handleSubmit(submitHandler)}>
+          <div>
+            <label className="form-label">Title</label>
+            <input className="form-control" placeholder="Task title" type="text" {...register("title")} />
+            {errors.title && <p className="text-danger small mt-1 mb-0">{errors.title.message}</p>}
+          </div>
+
+          <div>
+            <label className="form-label">Description</label>
+            <textarea className="form-control" placeholder="Optional task details" rows={3} {...register("description")} />
+          </div>
+
+          <div className="row g-3">
+            <div className="col-md-4">
+              <label className="form-label">Status</label>
+              <select className="form-select" {...register("status")}>
+                <option value="todo">Todo</option>
+                <option value="in_progress">In Progress</option>
                 <option value="done">Done</option>
               </select>
             </div>
-            <div className="mb-4">
-              <label className="block text-gray-700 text-sm font-bold mb-2">
-                Priority
-              </label>
-              <select
-                name="priority"
-                value={priority}
-                onChange={onChange}
-                className="shadow border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-              >
+            <div className="col-md-4">
+              <label className="form-label">Priority</label>
+              <select className="form-select" {...register("priority")}>
                 <option value="low">Low</option>
                 <option value="medium">Medium</option>
                 <option value="high">High</option>
               </select>
             </div>
-            <div className="flex items-center justify-between">
-              <button
-                type="button"
-                onClick={onClose}
-                className="bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
-              >
+            <div className="col-md-4">
+              <label className="form-label">Due Date</label>
+              <input className="form-control" type="date" {...register("dueDate")} />
+            </div>
+          </div>
+
+          <div className="d-flex gap-2">
+            <button className="btn btn-primary" disabled={isSaving} type="submit">
+              {isSaving ? "Saving..." : initialTask ? "Update task" : "Create task"}
+            </button>
+            {initialTask ? (
+              <button className="btn btn-outline-secondary" onClick={onCancel} type="button">
                 Cancel
               </button>
-              <button
-                type="submit"
-                className="bg-indigo-600 hover:bg-indigo-800 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
-              >
-                Save
-              </button>
-            </div>
-          </form>
-        </div>
+            ) : null}
+          </div>
+        </form>
       </div>
-    </div>
+    </section>
   );
-};
-
-export default TaskForm;
+}
