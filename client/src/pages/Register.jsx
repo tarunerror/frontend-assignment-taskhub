@@ -43,55 +43,89 @@ export default function Register() {
     <main className="auth-shell">
       <section className="auth-card card border-0 shadow-lg">
         <div className="card-body p-4 p-md-5">
-          <p className="eyebrow">Get started</p>
-          <h1 className="h3 fw-bold mb-3">Create your account</h1>
-          <p className="text-muted mb-4">You can manage profile and tasks after signup.</p>
+          <div className="text-center mb-4">
+            <h1 className="h3 fw-bold mb-1">Create Account</h1>
+            <p className="text-muted">Join TaskHub to organize your work</p>
+          </div>
 
           <form className="d-grid gap-3" onSubmit={handleSubmit(onSubmit)}>
-            <div>
-              <label className="form-label">Name</label>
-              <input className="form-control" placeholder="Your full name" type="text" {...register("name")} />
-              {errors.name && <p className="text-danger small mt-1 mb-0">{errors.name.message}</p>}
-            </div>
-
-            <div>
-              <label className="form-label">Email</label>
-              <input className="form-control" placeholder="you@example.com" type="email" {...register("email")} />
-              {errors.email && <p className="text-danger small mt-1 mb-0">{errors.email.message}</p>}
-            </div>
-
-            <div>
-              <label className="form-label">Password</label>
-              <input className="form-control" placeholder="********" type="password" {...register("password")} />
-              {errors.password && <p className="text-danger small mt-1 mb-0">{errors.password.message}</p>}
-            </div>
-
-            <div>
-              <label className="form-label">Confirm Password</label>
-              <input
-                className="form-control"
-                placeholder="********"
-                type="password"
-                {...register("confirmPassword")}
+            <div className="form-floating">
+              <input 
+                className={`form-control ${errors.name ? "is-invalid" : ""}`} 
+                id="name" 
+                placeholder="Full Name" 
+                type="text" 
+                {...register("name")} 
               />
-              {errors.confirmPassword && (
-                <p className="text-danger small mt-1 mb-0">{errors.confirmPassword.message}</p>
-              )}
+              <label htmlFor="name">Full Name</label>
+              {errors.name && <div className="invalid-feedback">{errors.name.message}</div>}
             </div>
 
-            {serverError && <p className="alert alert-danger py-2 mb-0">{serverError}</p>}
+            <div className="form-floating">
+              <input 
+                className={`form-control ${errors.email ? "is-invalid" : ""}`} 
+                id="email" 
+                placeholder="name@example.com" 
+                type="email" 
+                {...register("email")} 
+              />
+              <label htmlFor="email">Email address</label>
+              {errors.email && <div className="invalid-feedback">{errors.email.message}</div>}
+            </div>
 
-            <button className="btn btn-primary py-2 fw-semibold" disabled={isSubmitting} type="submit">
-              {isSubmitting ? "Creating account..." : "Create account"}
+            <div className="row g-2">
+              <div className="col-md-6">
+                <div className="form-floating">
+                  <input 
+                    className={`form-control ${errors.password ? "is-invalid" : ""}`} 
+                    id="password" 
+                    placeholder="Password" 
+                    type="password" 
+                    {...register("password")} 
+                  />
+                  <label htmlFor="password">Password</label>
+                </div>
+              </div>
+              <div className="col-md-6">
+                <div className="form-floating">
+                  <input 
+                    className={`form-control ${errors.confirmPassword ? "is-invalid" : ""}`} 
+                    id="confirmPassword" 
+                    placeholder="Confirm" 
+                    type="password" 
+                    {...register("confirmPassword")} 
+                  />
+                  <label htmlFor="confirmPassword">Confirm</label>
+                </div>
+              </div>
+            </div>
+            
+            {(errors.password || errors.confirmPassword) && (
+              <div className="small text-danger">
+                {errors.password?.message || errors.confirmPassword?.message}
+              </div>
+            )}
+
+            {serverError && <div className="alert alert-danger py-2 small d-flex align-items-center"><span className="me-2">⚠️</span> {serverError}</div>}
+
+            <button className="btn btn-primary py-3 fw-bold shadow-sm" disabled={isSubmitting} type="submit">
+              {isSubmitting ? (
+                <>
+                  <span className="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                  Creating account...
+                </>
+              ) : "Create Account"}
             </button>
           </form>
 
-          <p className="mt-4 mb-0 text-muted">
-            Already have an account?{" "}
-            <Link className="fw-semibold" to="/login">
-              Sign in
-            </Link>
-          </p>
+          <div className="text-center mt-4">
+            <p className="text-muted small mb-0">
+              Already a member?{" "}
+              <Link className="fw-bold text-decoration-none" to="/login">
+                Sign In
+              </Link>
+            </p>
+          </div>
         </div>
       </section>
     </main>

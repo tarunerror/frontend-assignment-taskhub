@@ -1,10 +1,15 @@
+
 @import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap");
 
 :root {
     --brand: #0a7f8f;
     --brand-dark: #075c68;
     --surface: #f6f9fb;
+    --surface-glass: rgba(255, 255, 255, 0.7);
     --text: #19212a;
+    --shadow-sm: 0 2px 8px -2px rgba(25, 33, 42, 0.08);
+    --shadow-md: 0 4px 20px -4px rgba(25, 33, 42, 0.12);
+    --shadow-lg: 0 8px 30px -6px rgba(25, 33, 42, 0.15);
 }
 
 * {
@@ -18,10 +23,41 @@ body {
     color: var(--text);
     background:
         radial-gradient(circle at 15% 20%, #d9f4f7, transparent 40%),
-        radial-gradient(circle at 90% 10%, #ffe7d8, transparent 35%),
+        radial-gradient(circle at 85% 10%, #ffe7d8, transparent 35%),
+        radial-gradient(circle at 50% 90%, #e2eef1, transparent 50%),
         var(--surface);
+    background-attachment: fixed;
 }
 
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+    animation: fadeIn 0.4s ease-out forwards;
+}
+
+/* Utility Utilities */
+.glass-panel {
+    background: var(--surface-glass);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+.shadow-soft {
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.shadow-soft:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+}
+
+/* Auth Pages */
 .auth-shell {
     min-height: 100vh;
     display: grid;
@@ -31,7 +67,10 @@ body {
 
 .auth-card {
     width: min(100%, 520px);
-    border-radius: 1.25rem;
+    border-radius: 1.5rem;
+    box-shadow: var(--shadow-lg) !important;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(16px);
 }
 
 .app-shell {
@@ -39,13 +78,30 @@ body {
 }
 
 .app-navbar {
-    background: #ffffffbd;
-    backdrop-filter: blur(8px);
+    background: var(--surface-glass);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: var(--shadow-sm);
+    position: sticky;
+    top: 1rem;
+    z-index: 100;
 }
 
+/* Dashboard Stats */
 .stat-card {
-    background: linear-gradient(140deg, #ffffff, #f4fafb);
-    border: 1px solid #e2eef1;
+    background: linear-gradient(135deg, #ffffff, #f0f7f8);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.2s ease;
+}
+
+.stat-card:hover {
+    transform: scale(1.02);
+}
+
+.stat-card .h4 {
+    color: var(--brand-dark);
 }
 
 .eyebrow {
@@ -58,17 +114,61 @@ body {
     font-family: "Space Grotesk", "Segoe UI", sans-serif;
 }
 
+/* Buttons & Inputs */
+.btn {
+    border-radius: 0.5rem;
+    padding: 0.5rem 1rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
 .btn-primary {
     background: var(--brand);
     border-color: var(--brand);
+    box-shadow: 0 4px 12px rgba(10, 127, 143, 0.25);
 }
 
 .btn-primary:hover,
 .btn-primary:focus {
     background: var(--brand-dark);
     border-color: var(--brand-dark);
+    box-shadow: 0 6px 16px rgba(10, 127, 143, 0.35);
+    transform: translateY(-1px);
+}
+
+.form-control, .form-select {
+    border-radius: 0.5rem;
+    border: 1px solid #dae1e7;
+    padding: 0.6rem 1rem;
+    transition: all 0.2s;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--brand);
+    box-shadow: 0 0 0 4px rgba(10, 127, 143, 0.1);
+}
+
+/* Badges */
+.badge {
+    padding: 0.4em 0.8em;
+    border-radius: 2em;
+    font-weight: 600;
+    letter-spacing: 0.02em;
 }
 
 .badge.text-bg-light {
-    color: #2f3d4f !important;
+    color: var(--text) !important;
+    background-color: #e9ecef !important;
+}
+
+/* Task Card Improvements */
+.task-card {
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    transition: all 0.2s ease;
+}
+
+.task-card:hover {
+    border-color: var(--brand);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md) !important;
 }

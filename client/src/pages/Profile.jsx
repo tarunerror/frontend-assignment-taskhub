@@ -80,64 +80,82 @@ export default function Profile() {
   };
 
   return (
-    <main className="app-shell container py-4">
+    <main className="app-shell container py-4 animate-fade-in">
       <Navbar />
 
-      <section className="card border-0 shadow-sm rounded-4">
+      <section className="card border-0 shadow-lg rounded-4 overflow-hidden">
+        <div className="card-header bg-primary text-white p-5 text-center position-relative overflow-hidden">
+          <div className="position-relative z-1">
+            <div className="bg-white text-primary rounded-circle d-inline-flex align-items-center justify-content-center shadow-lg mb-3" style={{ width: 80, height: 80, fontSize: "2.5rem" }}>
+              {(user?.name || "U")[0].toUpperCase()}
+            </div>
+            <h1 className="h3 fw-bold mb-1">{user?.name}</h1>
+            <p className="opacity-75 mb-0">{user?.email}</p>
+          </div>
+          <div className="position-absolute top-0 start-0 w-100 h-100 bg-white opacity-10" style={{ transform: "rotate(15deg) scale(2)" }}></div>
+        </div>
+
         <div className="card-body p-4 p-md-5">
-          <p className="eyebrow">Profile</p>
-          <h1 className="h3 fw-bold mb-3">Your account</h1>
+          <div className="mx-auto" style={{ maxWidth: 640 }}>
+            <div className="d-flex align-items-center justify-content-between mb-4">
+              <h2 className="h5 fw-bold mb-0">Profile Settings</h2>
+              <span className="badge bg-light text-muted border">Personal Info</span>
+            </div>
 
-          {loading ? (
-            <p className="text-muted mb-0">Loading profile...</p>
-          ) : null}
-          {error ? <p className="alert alert-danger py-2">{error}</p> : null}
+            {loading ? (
+              <p className="text-muted mb-0 text-center py-5">Loading profile...</p>
+            ) : null}
+            {error ? <p className="alert alert-danger py-2 rounded-3 small"><span className="me-2">⚠️</span> {error}</p> : null}
+            {success ? (
+              <p className="alert alert-success py-2 mt-3 mb-0 rounded-3 small"><span className="me-2">✅</span> {success}</p>
+            ) : null}
 
-          {!loading && !error ? (
-            <form className="d-grid gap-3" onSubmit={handleSubmit(onSubmit)}>
-              <div>
-                <label className="form-label">Name</label>
-                <input
-                  className="form-control"
-                  type="text"
-                  {...register("name")}
-                />
-                {errors.name ? (
-                  <p className="text-danger small mt-1 mb-0">
-                    {errors.name.message}
-                  </p>
-                ) : null}
-              </div>
+            {!loading && !error ? (
+              <form className="d-grid gap-4" onSubmit={handleSubmit(onSubmit)}>
+                <div className="form-floating">
+                  <input
+                    className={`form-control ${errors.name ? "is-invalid" : ""}`}
+                    id="fullName"
+                    placeholder="Full Name"
+                    type="text"
+                    {...register("name")}
+                  />
+                  <label htmlFor="fullName">Full Name</label>
+                  {errors.name && <div className="invalid-feedback">{errors.name.message}</div>}
+                </div>
 
-              <div>
-                <label className="form-label">Email</label>
-                <input
-                  className="form-control"
-                  type="email"
-                  {...register("email")}
-                />
-                {errors.email ? (
-                  <p className="text-danger small mt-1 mb-0">
-                    {errors.email.message}
-                  </p>
-                ) : null}
-              </div>
+                <div className="form-floating">
+                  <input
+                    className={`form-control ${errors.email ? "is-invalid" : ""}`}
+                    id="emailAddress"
+                    placeholder="name@example.com"
+                    type="email"
+                    {...register("email")}
+                  />
+                  <label htmlFor="emailAddress">Email Address</label>
+                  {errors.email && <div className="invalid-feedback">{errors.email.message}</div>}
+                </div>
 
-              <div className="d-flex align-items-center gap-2">
-                <button
-                  className="btn btn-primary"
-                  disabled={isSubmitting}
-                  type="submit"
-                >
-                  {isSubmitting ? "Saving..." : "Save changes"}
-                </button>
-                <small className="text-muted">Current user: {user?.name}</small>
-              </div>
-            </form>
-          ) : null}
-          {success ? (
-            <p className="alert alert-success py-2 mt-3 mb-0">{success}</p>
-          ) : null}
+                <div className="d-flex align-items-center justify-content-end gap-3 pt-2">
+                   <button
+                    className="btn btn-light text-muted fw-bold px-4"
+                    disabled={isSubmitting}
+                    type="button"
+                    onClick={() => reset()}
+                  >
+                    Reset
+                  </button>
+                  <button
+                    className="btn btn-primary px-4 fw-bold shadow-sm"
+                    disabled={isSubmitting}
+                    type="submit"
+                  >
+                    {isSubmitting ? "Saving..." : "Save Changes"}
+                  </button>
+                </div>
+              </form>
+            ) : null}
+          </div>
         </div>
       </section>
     </main>

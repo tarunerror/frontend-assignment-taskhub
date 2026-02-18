@@ -36,35 +36,57 @@ export default function Login() {
     <main className="auth-shell">
       <section className="auth-card card border-0 shadow-lg">
         <div className="card-body p-4 p-md-5">
-          <p className="eyebrow">Welcome back</p>
-          <h1 className="h3 fw-bold mb-3">Sign in to your dashboard</h1>
-          <p className="text-muted mb-4">Use your registered email and password.</p>
+          <div className="text-center mb-4">
+            <span className="bg-primary text-white rounded-3 d-inline-flex align-items-center justify-content-center shadow-sm mb-3" style={{ width: 48, height: 48, fontSize: "1.5rem" }}>T</span>
+            <h1 className="h3 fw-bold mb-1">Welcome back</h1>
+            <p className="text-muted">Sign in to manage your tasks effectively</p>
+          </div>
 
           <form className="d-grid gap-3" onSubmit={handleSubmit(onSubmit)}>
-            <div>
-              <label className="form-label">Email</label>
-              <input className="form-control" placeholder="you@example.com" type="email" {...register("email")} />
-              {errors.email && <p className="text-danger small mt-1 mb-0">{errors.email.message}</p>}
-            </div>
-            <div>
-              <label className="form-label">Password</label>
-              <input className="form-control" placeholder="********" type="password" {...register("password")} />
-              {errors.password && <p className="text-danger small mt-1 mb-0">{errors.password.message}</p>}
+            <div className="form-floating">
+              <input 
+                className={`form-control ${errors.email ? "is-invalid" : ""}`} 
+                id="email" 
+                placeholder="name@example.com" 
+                type="email" 
+                {...register("email")} 
+              />
+              <label htmlFor="email">Email address</label>
+              {errors.email && <div className="invalid-feedback">{errors.email.message}</div>}
             </div>
 
-            {serverError && <p className="alert alert-danger py-2 mb-0">{serverError}</p>}
+            <div className="form-floating">
+              <input 
+                className={`form-control ${errors.password ? "is-invalid" : ""}`} 
+                id="password" 
+                placeholder="Password" 
+                type="password" 
+                {...register("password")} 
+              />
+              <label htmlFor="password">Password</label>
+              {errors.password && <div className="invalid-feedback">{errors.password.message}</div>}
+            </div>
 
-            <button className="btn btn-primary py-2 fw-semibold" disabled={isSubmitting} type="submit">
-              {isSubmitting ? "Signing in..." : "Sign in"}
+            {serverError && <div className="alert alert-danger py-2 small d-flex align-items-center"><span className="me-2">⚠️</span> {serverError}</div>}
+
+            <button className="btn btn-primary py-3 fw-bold shadow-sm" disabled={isSubmitting} type="submit">
+              {isSubmitting ? (
+                <>
+                  <span className="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                  Signing in...
+                </>
+              ) : "Sign In"}
             </button>
           </form>
 
-          <p className="mt-4 mb-0 text-muted">
-            New user?{" "}
-            <Link className="fw-semibold" to="/register">
-              Create an account
-            </Link>
-          </p>
+          <div className="text-center mt-4">
+            <p className="text-muted small mb-0">
+              Don't have an account?{" "}
+              <Link className="fw-bold text-decoration-none" to="/register">
+                Create Account
+              </Link>
+            </p>
+          </div>
         </div>
       </section>
     </main>

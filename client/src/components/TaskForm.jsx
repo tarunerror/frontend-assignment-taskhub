@@ -59,51 +59,70 @@ export default function TaskForm({ initialTask, isSaving, onCancel, onSubmit, ti
   };
 
   return (
-    <section className="card border-0 shadow-sm rounded-4">
+    <section className="card border-0 shadow-lg rounded-4 overflow-hidden">
+      <div className="card-header bg-white border-bottom-0 pt-4 px-4 pb-0">
+         <h2 className="h5 fw-bold mb-0 d-flex align-items-center gap-2">
+           <span className="text-primary">{initialTask ? "✏️" : "✨"}</span> 
+           {title}
+         </h2>
+      </div>
       <div className="card-body p-4">
-        <h2 className="h5 fw-bold mb-3">{title}</h2>
-
         <form className="d-grid gap-3" onSubmit={handleSubmit(submitHandler)}>
           <div>
-            <label className="form-label">Title</label>
-            <input className="form-control" placeholder="Task title" type="text" {...register("title")} />
-            {errors.title && <p className="text-danger small mt-1 mb-0">{errors.title.message}</p>}
+            <label className="form-label small text-muted text-uppercase fw-bold">Title</label>
+            <input 
+              className={`form-control ${errors.title ? "is-invalid" : ""}`} 
+              placeholder="e.g. Redesign homepage" 
+              type="text" 
+              {...register("title")} 
+            />
+            {errors.title && <div className="invalid-feedback">{errors.title.message}</div>}
           </div>
 
           <div>
-            <label className="form-label">Description</label>
-            <textarea className="form-control" placeholder="Optional task details" rows={3} {...register("description")} />
+            <label className="form-label small text-muted text-uppercase fw-bold">Description</label>
+            <textarea 
+              className="form-control" 
+              placeholder="Add details..." 
+              rows={3} 
+              {...register("description")} 
+            />
           </div>
 
-          <div className="row g-3">
+          <div className="row g-2">
+            <div className="col-12">
+              <label className="form-label small text-muted text-uppercase fw-bold">Parameters</label>
+            </div>
             <div className="col-md-4">
-              <label className="form-label">Status</label>
-              <select className="form-select" {...register("status")}>
+              <select className="form-select bg-light border-0" title="Status" {...register("status")}>
                 <option value="todo">Todo</option>
                 <option value="in_progress">In Progress</option>
                 <option value="done">Done</option>
               </select>
             </div>
             <div className="col-md-4">
-              <label className="form-label">Priority</label>
-              <select className="form-select" {...register("priority")}>
+              <select className="form-select bg-light border-0" title="Priority" {...register("priority")}>
                 <option value="low">Low</option>
                 <option value="medium">Medium</option>
                 <option value="high">High</option>
               </select>
             </div>
             <div className="col-md-4">
-              <label className="form-label">Due Date</label>
-              <input className="form-control" type="date" {...register("dueDate")} />
+              <input className="form-control bg-light border-0" type="date" title="Due Date" {...register("dueDate")} />
             </div>
           </div>
 
-          <div className="d-flex gap-2">
-            <button className="btn btn-primary" disabled={isSaving} type="submit">
-              {isSaving ? "Saving..." : initialTask ? "Update task" : "Create task"}
+          <div className="d-flex gap-2 mt-2">
+            <button className="btn btn-primary flex-grow-1 fw-bold" disabled={isSaving} type="submit">
+              {isSaving ? (
+                <>
+                  <span className="spinner-border spinner-border-sm me-2"></span>
+                  Saving...
+                </>
+              ) : initialTask ? "Update Task" : "Create Task"}
             </button>
             {initialTask ? (
-              <button className="btn btn-outline-secondary" onClick={onCancel} type="button">
+              <button className="btn btn-light text-muted fw-bold" onClick={onCancel} type="button">
                 Cancel
               </button>
             ) : null}
