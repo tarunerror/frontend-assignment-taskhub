@@ -1,64 +1,15 @@
-# Task Management App
+# Frontend Assignment App
 
-A full-stack MERN application for managing tasks with authentication.
+Full-stack web application for the frontend developer assignment:
+- JWT authentication (register/login/logout)
+- Protected dashboard route
+- Profile fetch/update
+- Task CRUD with search and filter
 
-## Tech Stack
-- **Frontend**: React (Vite), TailwindCSS, React Router, Axios
-- **Backend**: Node.js, Express, MongoDB (Mongoose)
-- **Auth**: JWT, bcryptjs
+## Project Layout
+- `client/`: React + Vite frontend
+- `server/`: Express + MongoDB backend
+- `docs/`: plan docs, scaling note, API docs
 
-## Prerequisites
-- Node.js (v14+)
-- MongoDB (Local or Atlas URI)
+Implementation is being rebuilt from scratch in task-based commits.
 
-## Installation
-
-### 1. Clone & Install Dependencies
-
-```bash
-# Root directory
-npm install
-
-# Server
-cd server
-npm install
-
-# Client
-cd ../client
-npm install
-```
-
-### 2. Environment Variables
-
-Create `server/.env`:
-```
-PORT=5000
-MONGO_URI=mongodb://localhost:27017/taskapp
-JWT_SECRET=your_secret_key
-NODE_ENV=development
-```
-
-### 3. Run Application
-
-**Development (Concurrent)**
-```bash
-# Currently not configured to run both with one command, run separately:
-
-# Terminal 1 (Server)
-cd server
-npm run dev
-
-# Terminal 2 (Client)
-cd client
-npm run dev
-```
-
-The frontend will run on `http://localhost:5173` and proxy API calls to `http://localhost:5000`.
-
-## Features
-- Register/Login
-- Dashboard with Task List
-- Create, Edit, Delete Tasks
-- Filter by Status & Priority
-- Search Tasks
-- Update Profile
