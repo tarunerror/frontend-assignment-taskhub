@@ -18,6 +18,17 @@ async function authMiddleware(req, res, next) {
       return res.status(401).json({ message: "Authentication required" });
     }
 
+    const tokenVersion = Number.isInteger(payload.tokenVersion)
+      ? payload.tokenVersion
+      : 0;
+    const userTokenVersion = Number.isInteger(user.tokenVersion)
+      ? user.tokenVersion
+      : 0;
+
+    if (tokenVersion !== userTokenVersion) {
+      return res.status(401).json({ message: "Authentication required" });
+    }
+
     req.user = user;
     return next();
   } catch (error) {

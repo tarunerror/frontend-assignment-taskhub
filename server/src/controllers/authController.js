@@ -33,7 +33,7 @@ async function register(req, res) {
 
   const passwordHash = await bcrypt.hash(password, bcryptRounds);
   const user = await User.create({ email, name, passwordHash });
-  const token = createToken(user._id.toString());
+  const token = createToken(user._id.toString(), user.tokenVersion || 0);
 
   return res.status(201).json({
     token,
@@ -61,14 +61,22 @@ async function login(req, res) {
     return res.status(401).json({ message: "Invalid credentials" });
   }
 
-  const token = createToken(user._id.toString());
+  const token = createToken(user._id.toString(), user.tokenVersion || 0);
   return res.status(200).json({
     token,
     user: toPublicUser(user),
   });
 }
 
+async function logout(req, res) {
+  req.user.tokenVersion = (req.user.tokenVersion || 0) + 1;
+  await req.user.save();
+
+  return res.status(200).json({ message: "Logged out successfully" });
+}
+
 module.exports = {
+  logout,
   login,
   register,
 };

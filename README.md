@@ -82,6 +82,7 @@ npm run build
 ## API Endpoints
 - `POST /api/auth/register`
 - `POST /api/auth/login`
+- `POST /api/auth/logout`
 - `GET /api/profile`
 - `PATCH /api/profile`
 - `GET /api/tasks`

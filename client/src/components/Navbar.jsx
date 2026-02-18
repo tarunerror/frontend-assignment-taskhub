@@ -9,8 +9,8 @@ export default function Navbar() {
   const isDashboard = location.pathname === "/dashboard";
   const isProfile = location.pathname === "/profile";
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     navigate("/login", { replace: true });
   };
 

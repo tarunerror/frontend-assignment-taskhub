@@ -51,7 +51,14 @@ export function AuthProvider({ children }) {
     return response.data;
   };
 
-  const logout = () => {
+  const logout = async () => {
+    if (token) {
+      try {
+        await api.post("/auth/logout");
+      } catch (_error) {
+      }
+    }
+
     setToken(null);
     setUser(null);
     setAuthToken(null);
