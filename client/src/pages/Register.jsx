@@ -1,94 +1,99 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { Link, useNavigate } from "react-router-dom";
+import { z } from "zod";
+import { useAuth } from "../context/AuthContext";
 
-const Register = () => {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    password: ''
+const registerSchema = z
+  .object({
+    email: z.string().email("Enter a valid email"),
+    name: z.string().trim().min(1, "Name is required"),
+    password: z.string().min(8, "Password must be at least 8 characters"),
+    confirmPassword: z.string().min(1, "Confirm your password"),
+  })
+  .refine((value) => value.password === value.confirmPassword, {
+    message: "Passwords do not match",
+    path: ["confirmPassword"],
   });
-  const { register } = useAuth();
+
+export default function Register() {
+  const [serverError, setServerError] = useState("");
   const navigate = useNavigate();
+  const { register: registerUser } = useAuth();
+  const {
+    formState: { errors, isSubmitting },
+    handleSubmit,
+    register,
+  } = useForm({
+    resolver: zodResolver(registerSchema),
+  });
 
-  const { name, email, password } = formData;
-
-  const onChange = (e) =>
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-
-  const onSubmit = async (e) => {
-    e.preventDefault();
-    const success = await register(formData);
-    if (success) {
-      navigate('/dashboard');
+  const onSubmit = async ({ confirmPassword, ...values }) => {
+    setServerError("");
+    try {
+      await registerUser(values);
+      navigate("/dashboard", { replace: true });
+    } catch (error) {
+      setServerError(error.response?.data?.message || "Registration failed. Please try again.");
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full space-y-8">
-        <div>
-          <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
-            Create your account
-          </h2>
-        </div>
-        <form className="mt-8 space-y-6" onSubmit={onSubmit}>
-          <div className="rounded-md shadow-sm -space-y-px">
+    <main className="auth-shell">
+      <section className="auth-card card border-0 shadow-lg">
+        <div className="card-body p-4 p-md-5">
+          <p className="eyebrow">Get started</p>
+          <h1 className="h3 fw-bold mb-3">Create your account</h1>
+          <p className="text-muted mb-4">You can manage profile and tasks after signup.</p>
+
+          <form className="d-grid gap-3" onSubmit={handleSubmit(onSubmit)}>
             <div>
-              <input
-                id="name"
-                name="name"
-                type="text"
-                required
-                className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-t-lg focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm"
-                placeholder="Full Name"
-                value={name}
-                onChange={onChange}
-              />
+              <label className="form-label">Name</label>
+              <input className="form-control" placeholder="Your full name" type="text" {...register("name")} />
+              {errors.name && <p className="text-danger small mt-1 mb-0">{errors.name.message}</p>}
             </div>
+
             <div>
-              <input
-                id="email-address"
-                name="email"
-                type="email"
-                required
-                className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm"
-                placeholder="Email address"
-                value={email}
-                onChange={onChange}
-              />
+              <label className="form-label">Email</label>
+              <input className="form-control" placeholder="you@example.com" type="email" {...register("email")} />
+              {errors.email && <p className="text-danger small mt-1 mb-0">{errors.email.message}</p>}
             </div>
+
             <div>
+              <label className="form-label">Password</label>
+              <input className="form-control" placeholder="********" type="password" {...register("password")} />
+              {errors.password && <p className="text-danger small mt-1 mb-0">{errors.password.message}</p>}
+            </div>
+
+            <div>
+              <label className="form-label">Confirm Password</label>
               <input
-                id="password"
-                name="password"
+                className="form-control"
+                placeholder="********"
                 type="password"
-                required
-                className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-b-lg focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm"
-                placeholder="Password (min 6 chars)"
-                value={password}
-                onChange={onChange}
+                {...register("confirmPassword")}
               />
+              {errors.confirmPassword && (
+                <p className="text-danger small mt-1 mb-0">{errors.confirmPassword.message}</p>
+              )}
             </div>
-          </div>
 
-          <div>
-            <button
-              type="submit"
-              className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-            >
-              Sign up
+            {serverError && <p className="alert alert-danger py-2 mb-0">{serverError}</p>}
+
+            <button className="btn btn-primary py-2 fw-semibold" disabled={isSubmitting} type="submit">
+              {isSubmitting ? "Creating account..." : "Create account"}
             </button>
-          </div>
-          <div className="text-sm text-center">
-            <Link to="/login" className="font-medium text-indigo-600 hover:text-indigo-500">
-              Already have an account? Sign in
-            </Link>
-          </div>
-        </form>
-      </div>
-    </div>
-  );
-};
+          </form>
 
-export default Register;
+          <p className="mt-4 mb-0 text-muted">
+            Already have an account?{" "}
+            <Link className="fw-semibold" to="/login">
+              Sign in
+            </Link>
+          </p>
+        </div>
+      </section>
+    </main>
+  );
+}

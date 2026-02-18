@@ -1,14 +1,12 @@
-import { Navigate, Outlet } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { Navigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
-const ProtectedRoute = () => {
-  const { isAuthenticated, loading } = useAuth();
+export default function ProtectedRoute({ children }) {
+  const { isAuthenticated } = useAuth();
 
-  if (loading) {
-    return <div className="flex justify-center items-center h-screen">Loading...</div>;
+  if (!isAuthenticated) {
+    return <Navigate replace to="/login" />;
   }
 
-  return isAuthenticated ? <Outlet /> : <Navigate to="/login" replace />;
-};
-
-export default ProtectedRoute;
+  return children;
+}
